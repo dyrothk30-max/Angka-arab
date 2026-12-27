@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konverter Angka Indonesia ke Arab</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter untuk Latin & Noto Naskh Arabic untuk Arab -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['"Noto Naskh Arabic"', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#d4af37',
+                            500: '#c5a028',
+                            600: '#a38219',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi scrollbar halus & animasi toast */
+        body {
+            background-color: #f8faf9;
+            background-image: radial-gradient(#d1e5dc 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+        }
+        .arabic-text {
+            font-family: 'Noto Naskh Arabic', serif;
+            line-height: 1.85;
+        }
+        .toast-enter {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        /* Transisi mulus untuk collapsible */
+        .accordion-content {
+            transition: max-height 0.35s ease, opacity 0.35s ease;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white shadow-lg border-b-2 border-amber-500/60">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-amber-400/40 text-amber-200 text-xs font-medium mb-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        التفقيط • Konverter Akurat
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+                        Konverter Angka Indonesia ke Arab MTQM Daarunnur
+                    </h1>
+                    <p class="text-emerald-100/85 text-sm sm:text-base mt-1">
+                        Yang dikarang oleh Syaikhunal Mahbub Al-Mukarom Walmu'azhom Al-Imam Muhammad Fahru Rozi Al-Buguri, Lc,Ma,M.BG,MM,M.Id,Exp,Jungler
+                    </p>
+                </div>
+                <div class="hidden sm:flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 border border-amber-400/40 shadow-inner">
+                    <span class="arabic-text text-3xl text-amber-300 font-bold">١٢٣</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Kartu Input Cerdas -->
+        <section class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <label for="inputAngka" class="text-sm font-semibold text-emerald-900 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    Masukkan Angka atau Teks Terbilang
+                </label>
+
+                <!-- Badge Deteksi Otomatis -->
+                <span id="detectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 transition-colors">
+                    <span id="detectionDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="detectionText">Menunggu input...</span>
+                </span>
+            </div>
+
+            <div class="relative">
+                <textarea 
+                    id="inputAngka" 
+                    rows="2"
+                    placeholder="Contoh: 1.500.000 atau -42 atau 12,5 atau dua ratus lima puluh tiga..."
+                    class="w-full rounded-xl border-2 border-emerald-100 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 px-4 py-3.5 pr-20 text-base sm:text-lg font-medium text-slate-800 placeholder:text-slate-400 outline-none transition-all resize-none"
+                ></textarea>
+                <button 
+                    id="btnClear"
+                    type="button"
+                    title="Hapus input"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors hidden"
+                >
+                    Hapus
+                </button>
+            </div>
+
+            <!-- Pesan Error Validasi -->
+            <p id="errorMessage" class="mt-2 text-xs font-medium text-rose-600 hidden flex items-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span></span>
+            </p>
+
+            <!-- Tombol Contoh Cepat -->
+            <div class="mt-4 pt-4 border-t border-slate-100">
+                <div class="text-xs font-medium text-slate-500 mb-2">Contoh cepat:</div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-sample="0" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">0</button>
+                    <button type="button" data-sample="11" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">11</button>
+                    <button type="button" data-sample="25" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">25</button>
+                    <button type="button" data-sample="100" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">100</button>
+                    <button type="button" data-sample="1945" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">1945</button>
+                    <button type="button" data-sample="12500" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">12.500</button>
+                    <button type="button" data-sample="1000000" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">1.000.000</button>
+                    <button type="button" data-sample="12,5" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">12,5</button>
+                    <button type="button" data-sample="-42" class="sample-btn px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium border border-emerald-200/70 transition-colors">-42</button>
+                    <button type="button" data-sample="dua ratus tiga belas" class="sample-btn px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-medium border border-amber-200/80 transition-colors">"dua ratus tiga belas"</button>
+                    <button type="button" data-sample="satu juta dua ratus ribu" class="sample-btn px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-medium border border-amber-200/80 transition-colors">"satu juta dua ratus ribu"</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hasil Konversi -->
+        <section class="grid grid-cols-1 gap-5">
+            <!-- Kartu 1: Angka Arab Timur -->
+            <div class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 overflow-hidden">
+                <div class="px-5 py-3.5 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <h2 class="text-sm font-semibold text-emerald-900">Angka Arab Timur (الأرقام الهندية / المشرقية)</h2>
+                    </div>
+                    <button 
+                        id="btnCopyArabicNum" 
+                        type="button"
+                        disabled
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        Salin
+                    </button>
+                </div>
+                <div class="p-6 text-center min-h-[104px] flex items-center justify-center">
+                    <div id="outputArabicNum" dir="rtl" class="arabic-text text-4xl sm:text-6xl font-bold text-emerald-900 tracking-wide break-all">
+                        ٠
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 2: Bilangan Teks Bahasa Arab -->
+            <div class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 overflow-hidden">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-amber-50/90 to-emerald-50/60 border-b border-amber-200/60 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <h2 class="text-sm font-semibold text-emerald-950">Bilangan Teks Bahasa Arab (التفقيط)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button 
+                            id="btnSpeak" 
+                            type="button"
+                            disabled
+                            title="Dengarkan pengucapan bahasa Arab"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-amber-800 border border-amber-300 hover:bg-amber-500 hover:text-white hover:border-amber-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                            </svg>
+                            Dengarkan
+                        </button>
+                        <button 
+                            id="btnCopyArabicWords" 
+                            type="button"
+                            disabled
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Salin
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6 text-right min-h-[112px] flex items-center justify-end">
+                    <p id="outputArabicWords" dir="rtl" lang="ar" class="arabic-text text-2xl sm:text-4xl font-semibold text-slate-900 w-full text-center sm:text-right">
+                        صفر
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kartu 3: Verifikasi Silang Bahasa Indonesia -->
+            <div class="bg-emerald-950/[0.03] rounded-2xl border border-emerald-900/10 p-5">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-800/80 mb-1">
+                            Verifikasi Silang (Terbilang Indonesia)
+                        </h3>
+                        <p id="outputIndoWords" class="text-base sm:text-lg font-medium text-slate-800 capitalize">
+                            nol
+                        </p>
+                    </div>
+                    <div class="sm:text-right shrink-0">
+                        <span class="text-xs font-medium text-slate-500 block">Format Angka Terdeteksi</span>
+                        <span id="outputFormattedNum" class="text-sm sm:text-base font-mono font-semibold text-emerald-800">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Referensi Cepat Angka Arab (Collapsible) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 overflow-hidden">
+            <button 
+                id="btnToggleRef"
+                type="button"
+                aria-expanded="false"
+                class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-emerald-50/50 transition-colors"
+            >
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-semibold text-emerald-900">Referensi Cepat Angka Arab</h2>
+                        <p class="text-xs text-slate-500">0–10 dan kelipatan 10, 100, serta 1.000</p>
+                    </div>
+                </div>
+                <svg id="refChevron" class="w-5 h-5 text-emerald-700 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+
+            <div id="refContent" class="accordion-content max-h-0 opacity-0">
+                <div class="px-5 pb-5 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Kolom 0 - 10 -->
+                    <div>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-800 mb-2">Angka Dasar (0–10)</h3>
+                        <div class="rounded-xl border border-slate-200/80 overflow-hidden">
+                            <table class="w-full text-sm">
+                                <tbody id="refTableBasic" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Kolom Kelipatan -->
+                    <div>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-800 mb-2">Kelipatan 10, 100 & 1.000</h3>
+                        <div class="rounded-xl border border-slate-200/80 overflow-hidden">
+                            <table class="w-full text-sm">
+                                <tbody id="refTableMultiples" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-6 text-center text-xs text-slate-500 px-4">
+        <p>Konverter Angka Indonesia ke Arab • Kaidah Tata Bahasa Arab (<span class="arabic-text">العدد والمعدود</span>) hingga Triliunan</p>
+    </footer>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-950 text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 z-50 hidden border border-amber-400/40">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toastText">Berhasil disalin!</span>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. KONSTANTA & PEMETAAN ANGKA ARAB / INDONESIA
+            // =========================================================================
+            const EASTERN_ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+            const AR_UNITS = [
+                '', 'واحد', 'اثنان', 'ثلاثة', 'أربعة',
+                'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'
+            ];
+
+            const AR_TEENS = [
+                'عشرة', 'أحد عشر', 'اثنا عشر', 'ثلاثة عشر', 'أربعة عشر',
+                'خمسة عشر', 'ستة عشر', 'سبعة عشر', 'ثمانية عشر', 'تسعة عشر'
+            ];
+
+            const AR_TENS = [
+                '', 'عشرة', 'عشرون', 'ثلاثون', 'أربعون',
+                'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون'
+            ];
+
+            const AR_HUNDREDS = [
+                '', 'مئة', 'مئتان', 'ثلاثمئة', 'أربعمئة',
+                'خمسمئة', 'ستمئة', 'سبعمئة', 'ثمانمئة', 'تسعمئة'
+            ];
+
+            const AR_SCALES = [
+                { singular: '', dual: '', plural: '', accusative: '' },
+                { singular: 'ألف', dual: 'ألفان', plural: 'آلاف', accusative: 'ألفًا' },
+                { singular: 'مليون', dual: 'مليونان', plural: 'ملايين', accusative: 'مليون' },
+                { singular: 'مليار', dual: 'ملياران', plural: 'مليارات', accusative: 'مليار' },
+                { singular: 'تريليون', dual: 'تريليونان', plural: 'تريليونات', accusative: 'تريليون' }
+            ];
+
+            const AR_DIGIT_WORDS = [
+                'صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة',
+                'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'
+            ];
+
+            const ID_UNITS = [
+                '', 'satu', 'dua', 'tiga', 'empat',
+                'lima', 'enam', 'tujuh', 'delapan', 'sembilan'
+            ];
+
+            const ID_SCALES = ['', 'ribu', 'juta', 'miliar', 'triliun'];
+
+            const ID_WORD_VALUES = {
+                'nol': 0n, 'kosong': 0n,
+                'satu': 1n, 'se': 1n, 'esa': 1n,
+                'dua': 2n, 'tiga': 3n, 'empat': 4n, 'lima': 5n,
+                'enam': 6n, 'tujuh': 7n, 'delapan': 8n, 'sembilan': 9n,
+                'sepuluh': 10n, 'sebelas': 11n
+            };
+
+            const ID_BIG_SCALES = {
+                'ribu': 1000n,
+                'juta': 1000000n,
+                'miliar': 1000000000n,
+                'milyar': 1000000000n,
+                'triliun': 1000000000000n,
+                'trilyun': 1000000000000n
+            };
+
+            // =========================================================================
+            // 2. FUNGSI KONVERSI ANGKA KE ARAB TIMUR & FORMAT INDONESIA
+            // =========================================================================
+            function toEasternArabicDigits(str) {
+                return str.replace(/\d/g, d => EASTERN_ARABIC_DIGITS[Number(d)]);
+            }
+
+            function formatIndonesianNumber(isNegative, intStr, fracStr) {
+                const formattedInt = intStr.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                const sign = isNegative && (BigInt(intStr) !== 0n || (fracStr && BigInt(fracStr) !== 0n)) ? '-' : '';
+                if (fracStr !== null && fracStr.length > 0) {
+                    return `${sign}${formattedInt},${fracStr}`;
+                }
+                return `${sign}${formattedInt}`;
+            }
+
+            function formatEasternArabicNumber(isNegative, intStr, fracStr) {
+                const formattedInt = toEasternArabicDigits(intStr.replace(/\B(?=(\d{3})+(?!\d))/g, '٬'));
+                const sign = isNegative && (BigInt(intStr) !== 0n || (fracStr && BigInt(fracStr) !== 0n)) ? '-' : '';
+                if (fracStr !== null && fracStr.length > 0) {
+                    return `${sign}${formattedInt}٫${toEasternArabicDigits(fracStr)}`;
+                }
+                return `${sign}${formattedInt}`;
+            }
+
+            // =========================================================================
+            // 3. FUNGSI KONVERSI BILANGAN TEKS ARAB (التفقيط) - AKURAT & BIGINT
+            // =========================================================================
+            function convertGroupUnder1000ToArabic(num) {
+                const n = Number(num);
+                if (n === 0) return '';
+
+                const parts = [];
+                const hundreds = Math.floor(n / 100);
+                const rem = n % 100;
+
+                if (hundreds > 0) {
+                    parts.push(AR_HUNDREDS[hundreds]);
+                }
+
+                if (rem > 0) {
+                    if (rem < 10) {
+                        parts.push(AR_UNITS[rem]);
+                    } else if (rem < 20) {
+                        parts.push(AR_TEENS[rem - 10]);
+                    } else {
+                        const tens = Math.floor(rem / 10);
+                        const units = rem % 10;
+                        if (units > 0) {
+                            parts.push(`${AR_UNITS[units]} و${AR_TENS[tens]}`);
+                        } else {
+                            parts.push(AR_TENS[tens]);
+                        }
+                    }
+                }
+
+                return parts.join(' و');
+            }
+
+            function bigIntToArabicWords(value) {
+                if (value === 0n) return 'صفر';
+
+                const groups = [];
+                let remaining = value;
+                while (remaining > 0n) {
+                    groups.push(Number(remaining % 1000n));
+                    remaining = remaining / 1000n;
+                }
+
+                const segments = [];
+                for (let i = groups.length - 1; i >= 0; i--) {
+                    const g = groups[i];
+                    if (g === 0) continue;
+
+                    if (i === 0) {
+                        segments.push(convertGroupUnder1000ToArabic(g));
+                    } else {
+                        const scale = AR_SCALES[i];
+                        if (!scale) {
+                            segments.push(convertGroupUnder1000ToArabic(g));
+                            continue;
+                        }
+
+                        if (g === 1) {
+                            segments.push(scale.singular);
+                        } else if (g === 2) {
+                            segments.push(scale.dual);
+                        } else {
+                            const lastTwo = g % 100;
+                            const numText = convertGroupUnder1000ToArabic(g);
+                            if (lastTwo >= 3 && lastTwo <= 10) {
+                                segments.push(`${numText} ${scale.plural}`);
+                            } else if (lastTwo >= 11 && lastTwo <= 99) {
+                                segments.push(`${numText} ${scale.accusative}`);
+                            } else {
+                                // 100, 200, 300, dst. (مضاف إليه مجرور مفرد)
+                                segments.push(`${numText} ${scale.singular}`);
+                            }
+                        }
+                    }
+                }
+
+                return segments.join(' و');
+            }
+
+            function numberToArabicWords(isNegative, intStr, fracStr) {
+                const intVal = BigInt(intStr);
+                const intWords = bigIntToArabicWords(intVal);
+                const hasNonZeroFrac = fracStr && fracStr.length > 0 && BigInt(fracStr) !== 0n;
+
+                let result = intWords;
+                if (fracStr !== null && fracStr.length > 0) {
+                    const fracDigits = fracStr.split('').map(d => AR_DIGIT_WORDS[Number(d)]).join(' ');
+                    result = `${intWords} فاصلة ${fracDigits}`;
+                }
+
+                if (isNegative && (intVal !== 0n || hasNonZeroFrac)) {
+                    result = `سالب ${result}`;
+                }
+
+                return result.replace(/\s+/g, ' ').trim();
+            }
+
+            // =========================================================================
+            // 4. FUNGSI KONVERSI ANGKA KE TERBILANG INDONESIA (VERIFIKASI SILANG)
+            // =========================================================================
+            function convertGroupUnder1000ToIndo(n) {
+                if (n === 0) return '';
+                const parts = [];
+                const hundreds = Math.floor(n / 100);
+                const rem = n % 100;
+
+                if (hundreds === 1) {
+                    parts.push('seratus');
+                } else if (hundreds > 1) {
+                    parts.push(`${ID_UNITS[hundreds]} ratus`);
+                }
+
+                if (rem > 0) {
+                    if (rem < 10) {
+                        parts.push(ID_UNITS[rem]);
+                    } else if (rem === 10) {
+                        parts.push('sepuluh');
+                    } else if (rem === 11) {
+                        parts.push('sebelas');
+                    } else if (rem < 20) {
+                        parts.push(`${ID_UNITS[rem - 10]} belas`);
+                    } else {
+                        const tens = Math.floor(rem / 10);
+                        const units = rem % 10;
+                        parts.push(`${ID_UNITS[tens]} puluh`);
+                        if (units > 0) parts.push(ID_UNITS[units]);
+                    }
+                }
+                return parts.join(' ');
+            }
+
+            function bigIntToIndoWords(value) {
+                if (value === 0n) return 'nol';
+                const groups = [];
+                let remaining = value;
+                while (remaining > 0n) {
+                    groups.push(Number(remaining % 1000n));
+                    remaining = remaining / 1000n;
+                }
+
+                const segments = [];
+                for (let i = groups.length - 1; i >= 0; i--) {
+                    const g = groups[i];
+                    if (g === 0) continue;
+
+                    if (i === 1 && g === 1) {
+                        segments.push('seribu');
+                    } else if (i === 0) {
+                        segments.push(convertGroupUnder1000ToIndo(g));
+                    } else {
+                        const scaleName = ID_SCALES[i] || '';
+                        segments.push(`${convertGroupUnder1000ToIndo(g)} ${scaleName}`.trim());
+                    }
+                }
+                return segments.join(' ');
+            }
+
+            function numberToIndoWords(isNegative, intStr, fracStr) {
+                const intVal = BigInt(intStr);
+                let result = bigIntToIndoWords(intVal);
+                const hasNonZeroFrac = fracStr && fracStr.length > 0 && BigInt(fracStr) !== 0n;
+
+                if (fracStr !== null && fracStr.length > 0) {
+                    const fracWords = fracStr.split('').map(d => (d === '0' ? 'nol' : ID_UNITS[Number(d)])).join(' ');
+                    result = `${result} koma ${fracWords}`;
+                }
+
+                if (isNegative && (intVal !== 0n || hasNonZeroFrac)) {
+                    result = `negatif ${result}`;
+                }
+                return result.replace(/\s+/g, ' ').trim();
+            }
+
+            // =========================================================================
+            // 5. PARSER TEKS TERBILANG INDONESIA -> ANGKA
+            // =========================================================================
+            function parseIndonesianWords(rawText) {
+                let text = rawText.toLowerCase().trim()
+                    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, ' ')
+                    .replace(/\s+/g, ' ');
+
+                if (!text) return null;
+
+                let isNegative = false;
+                if (text.startsWith('minus ') || text.startsWith('negatif ') || text.startsWith('min ')) {
+                    isNegative = true;
+                    text = text.replace(/^(minus|negatif|min)\s+/, '');
+                }
+
+                // Pisahkan bagian desimal jika ada kata "koma"
+                let intText = text;
+                let fracStr = null;
+                const komaIdx = text.indexOf(' koma ');
+                if (komaIdx !== -1) {
+                    intText = text.slice(0, komaIdx).trim();
+                    const fracTokens = text.slice(komaIdx + 6).trim().split(' ');
+                    const digits = [];
+                    for (const t of fracTokens) {
+                        if (t === 'nol' || t === 'kosong') digits.push('0');
+                        else if (ID_WORD_VALUES[t] !== undefined && ID_WORD_VALUES[t] < 10n) {
+                            digits.push(String(ID_WORD_VALUES[t]));
+                        } else {
+                            return null;
+                        }
+                    }
+                    fracStr = digits.join('');
+                }
+
+                const tokens = intText.split(' ').filter(Boolean);
+                if (tokens.length === 0) return null;
+
+                let total = 0n;
+                let current = 0n;
+                let hasValidToken = false;
+
+                for (let i = 0; i < tokens.length; i++) {
+                    const tok = tokens[i];
+
+                    if (tok === 'dan') continue;
+
+                    if (tok === 'seratus') {
+                        current += 100n;
+                        hasValidToken = true;
+                    } else if (tok === 'seribu') {
+                        current = current === 0n ? 1n : current;
+                        total += current * 1000n;
+                        current = 0n;
+                        hasValidToken = true;
+                    } else if (tok === 'sejuta') {
+                        current = current === 0n ? 1n : current;
+                        total += current * 1000000n;
+                        current = 0n;
+                        hasValidToken = true;
+                    } else if (tok === 'semiliar' || tok === 'semilyar') {
+                        current = current === 0n ? 1n : current;
+                        total += current * 1000000000n;
+                        current = 0n;
+                        hasValidToken = true;
+                    } else if (tok === 'setriliun' || tok === 'setrilyun') {
+                        current = current === 0n ? 1n : current;
+                        total += current * 1000000000000n;
+                        current = 0n;
+                        hasValidToken = true;
+                    } else if (ID_WORD_VALUES[tok] !== undefined) {
+                        current += ID_WORD_VALUES[tok];
+                        hasValidToken = true;
+                    } else if (tok === 'belas') {
+                        if (current % 10n > 0n) {
+                            current = (current - (current % 10n)) + (current % 10n) + 10n;
+                        } else {
+                            current += 10n;
+                        }
+                        hasValidToken = true;
+                    } else if (tok === 'puluh') {
+                        const last = current % 10n;
+                        current = (current - last) + (last === 0n ? 10n : last * 10n);
+                        hasValidToken = true;
+                    } else if (tok === 'ratus') {
+                        const last = current % 10n;
+                        current = (current - last) + (last === 0n ? 100n : last * 100n);
+                        hasValidToken = true;
+                    } else if (ID_BIG_SCALES[tok] !== undefined) {
+                        const scaleVal = ID_BIG_SCALES[tok];
+                        current = current === 0n ? 1n : current;
+                        total += current * scaleVal;
+                        current = 0n;
+                        hasValidToken = true;
+                    } else {
+                        return null;
+                    }
+                }
+
+                if (!hasValidToken) return null;
+                total += current;
+
+                return {
+                    type: 'words',
+                    isNegative,
+                    intStr: total.toString(),
+                    fracStr
+                };
+            }
+
+            // =========================================================================
+            // 6. AUTO-DETEKSI INPUT (NUMERIK INDONESIA VS TEKS TERBILANG)
+            // =========================================================================
+            function parseSmartInput(raw) {
+                const trimmed = raw.trim();
+                if (!trimmed) return { empty: true };
+
+                const numericRegex = /^(-)?[\d.\s]+(,[\d]+)?$/;
+                if (numericRegex.test(trimmed) && /\d/.test(trimmed)) {
+                    const isNegative = trimmed.startsWith('-');
+                    const unsigned = trimmed.replace(/^-/, '').replace(/\s+/g, '');
+                    const commaParts = unsigned.split(',');
+                    if (commaParts.length > 2) {
+                        return { error: 'Format desimal tidak valid. Gunakan satu tanda koma (,).' };
+                    }
+
+                    const intPartRaw = commaParts[0].replace(/\./g, '');
+                    if (!/^\d+$/.test(intPartRaw)) {
+                        return { error: 'Format angka tidak valid.' };
+                    }
+                    const intStr = intPartRaw.replace(/^0+/, '') || '0';
+                    const fracStr = commaParts.length === 2 ? commaParts[1] : null;
+
+                    if (intStr.length > 15) {
+                        return { error: 'Angka melebihi batas maksimal (999 triliun).' };
+                    }
+
+                    return {
+                        type: 'numeric',
+                        isNegative,
+                        intStr,
+                        fracStr
+                    };
+                }
+
+                const wordResult = parseIndonesianWords(trimmed);
+                if (wordResult) {
+                    if (wordResult.intStr.length > 15) {
+                        return { error: 'Angka melebihi batas maksimal (999 triliun).' };
+                    }
+                    return wordResult;
+                }
+
+                return {
+                    error: 'Input tidak dikenali. Masukkan angka (mis. 1.500.000) atau teks terbilang Indonesia (mis. seribu lima ratus).'
+                };
+            }
+
+            // =========================================================================
+            // 7. MANIPULASI DOM & EVENT LISTENER
+            // =========================================================================
+            const inputEl = document.getElementById('inputAngka');
+            const btnClear = document.getElementById('btnClear');
+            const detectionBadge = document.getElementById('detectionBadge');
+            const detectionDot = document.getElementById('detectionDot');
+            const detectionText = document.getElementById('detectionText');
+            const errorMessage = document.getElementById('errorMessage');
+            const outputArabicNum = document.getElementById('outputArabicNum');
+            const outputArabicWords = document.getElementById('outputArabicWords');
+            const outputIndoWords = document.getElementById('outputIndoWords');
+            const outputFormattedNum = document.getElementById('outputFormattedNum');
+            const btnCopyArabicNum = document.getElementById('btnCopyArabicNum');
+            const btnCopyArabicWords = document.getElementById('btnCopyArabicWords');
+            const btnSpeak = document.getElementById('btnSpeak');
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+
+            let currentArabicWords = '';
+            let currentArabicNum = '';
+            let toastTimer = null;
+
+            function showToast(msg) {
+                toastText.textContent = msg;
+                toast.classList.remove('hidden', 'toast-enter');
+                void toast.offsetWidth;
+                toast.classList.add('toast-enter');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 2200);
+            }
+
+            function copyToClipboard(text, label) {
+                if (!text) return;
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    const ok = document.execCommand('copy');
+                    if (ok) showToast(`${label} berhasil disalin!`);
+                    else showToast('Gagal menyalin teks.');
+                } catch (e) {
+                    showToast('Gagal menyalin teks.');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            }
+
+            function updateBadge(state, label) {
+                detectionBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors';
+                if (state === 'numeric') {
+                    detectionBadge.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+                    detectionDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                } else if (state === 'words') {
+                    detectionBadge.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-200');
+                    detectionDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                } else if (state === 'error') {
+                    detectionBadge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+                    detectionDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                } else {
+                    detectionBadge.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200');
+                    detectionDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                }
+                detectionText.textContent = label;
+            }
+
+            function setActionButtonsEnabled(enabled) {
+                btnCopyArabicNum.disabled = !enabled;
+                btnCopyArabicWords.disabled = !enabled;
+                btnSpeak.disabled = !enabled || !('speechSynthesis' in window);
+            }
+
+            function processConversion() {
+                const raw = inputEl.value;
+                btnClear.classList.toggle('hidden', raw.length === 0);
+
+                const result = parseSmartInput(raw);
+
+                if (result.empty) {
+                    errorMessage.classList.add('hidden');
+                    updateBadge('idle', 'Menunggu input...');
+                    outputArabicNum.textContent = '٠';
+                    outputArabicWords.textContent = 'صفر';
+                    outputIndoWords.textContent = 'nol';
+                    outputFormattedNum.textContent = '0';
+                    currentArabicNum = '';
+                    currentArabicWords = '';
+                    setActionButtonsEnabled(false);
+                    return;
+                }
+
+                if (result.error) {
+                    errorMessage.querySelector('span').textContent = result.error;
+                    errorMessage.classList.remove('hidden');
+                    updateBadge('error', 'Input tidak valid');
+                    outputArabicNum.textContent = '—';
+                    outputArabicWords.textContent = '—';
+                    outputIndoWords.textContent = '—';
+                    outputFormattedNum.textContent = '—';
+                    currentArabicNum = '';
+                    currentArabicWords = '';
+                    setActionButtonsEnabled(false);
+                    return;
+                }
+
+                errorMessage.classList.add('hidden');
+                if (result.type === 'numeric') {
+                    updateBadge('numeric', 'Terdeteksi: Angka Numerik');
+                } else {
+                    updateBadge('words', 'Terdeteksi: Teks Terbilang Indonesia');
+                }
+
+                currentArabicNum = formatEasternArabicNumber(result.isNegative, result.intStr, result.fracStr);
+                currentArabicWords = numberToArabicWords(result.isNegative, result.intStr, result.fracStr);
+                const indoWords = numberToIndoWords(result.isNegative, result.intStr, result.fracStr);
+                const formattedIndo = formatIndonesianNumber(result.isNegative, result.intStr, result.fracStr);
+
+                outputArabicNum.textContent = currentArabicNum;
+                outputArabicWords.textContent = currentArabicWords;
+                outputIndoWords.textContent = indoWords;
+                outputFormattedNum.textContent = formattedIndo;
+                setActionButtonsEnabled(true);
+            }
+
+            // Event input real-time
+            inputEl.addEventListener('input', processConversion);
+
+            // Tombol hapus
+            btnClear.addEventListener('click', () => {
+                inputEl.value = '';
+                processConversion();
+                inputEl.focus();
+            });
+
+            // Tombol contoh cepat
+            document.querySelectorAll('.sample-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    inputEl.value = btn.getAttribute('data-sample');
+                    processConversion();
+                    inputEl.focus();
+                });
+            });
+
+            // Tombol salin
+            btnCopyArabicNum.addEventListener('click', () => {
+                copyToClipboard(currentArabicNum, 'Angka Arab');
+            });
+            btnCopyArabicWords.addEventListener('click', () => {
+                copyToClipboard(currentArabicWords, 'Teks Arab');
+            });
+
+            // Tombol dengarkan (Web Speech API)
+            btnSpeak.addEventListener('click', () => {
+                if (!currentArabicWords || !('speechSynthesis' in window)) {
+                    showToast('Browser Anda belum mendukung fitur suara.');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(currentArabicWords);
+                utterance.lang = 'ar-SA';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+            });
+
+            // Accordion Referensi Cepat
+            const btnToggleRef = document.getElementById('btnToggleRef');
+            const refContent = document.getElementById('refContent');
+            const refChevron = document.getElementById('refChevron');
+
+            btnToggleRef.addEventListener('click', () => {
+                const isExpanded = btnToggleRef.getAttribute('aria-expanded') === 'true';
+                btnToggleRef.setAttribute('aria-expanded', String(!isExpanded));
+                if (isExpanded) {
+                    refContent.style.maxHeight = '0px';
+                    refContent.style.opacity = '0';
+                    refChevron.classList.remove('rotate-180');
+                } else {
+                    refContent.style.maxHeight = refContent.scrollHeight + 'px';
+                    refContent.style.opacity = '1';
+                    refChevron.classList.add('rotate-180');
+                }
+            });
+
+            // Isi tabel Referensi Cepat
+            function populateReferenceTables() {
+                const basicBody = document.getElementById('refTableBasic');
+                const multBody = document.getElementById('refTableMultiples');
+
+                for (let i = 0; i <= 10; i++) {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-emerald-50/40';
+                    tr.innerHTML = `
+                        <td class="px-3 py-2 font-mono text-slate-600 w-12">${i}</td>
+                        <td class="px-3 py-2 arabic-text text-xl font-bold text-emerald-800 text-center w-14">${EASTERN_ARABIC_DIGITS[i] || '١٠'}</td>
+                        <td class="px-3 py-2 arabic-text text-lg text-slate-800 text-right" dir="rtl">${bigIntToArabicWords(BigInt(i))}</td>
+                    `;
+                    basicBody.appendChild(tr);
+                }
+
+                const multiples = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 1000];
+                multiples.forEach(num => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-emerald-50/40';
+                    tr.innerHTML = `
+                        <td class="px-3 py-2 font-mono text-slate-600 w-16">${num.toLocaleString('id-ID')}</td>
+                        <td class="px-3 py-2 arabic-text text-lg font-bold text-emerald-800 text-center w-20">${toEasternArabicDigits(String(num))}</td>
+                        <td class="px-3 py-2 arabic-text text-lg text-slate-800 text-right" dir="rtl">${bigIntToArabicWords(BigInt(num))}</td>
+                    `;
+                    multBody.appendChild(tr);
+                });
+            }
+
+            populateReferenceTables();
+            setActionButtonsEnabled(false);
+        })();
+    </script>
+</body>
+</html>
