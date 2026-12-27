@@ -1,0 +1,57 @@
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">م</div>
+      <div>
+        <h2>MTQM Daarunnur</h2>
+        <small>Manajemen Pesantren Terpadu</small>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="loginPage" class="login-card">
+      <h1>Selamat Datang</h1>
+      <p>Silakan masuk ke akun pengelola pesantren.</p>
+
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" required
+          placeholder="admin@contoh.com">
+
+        <label for="password">Kata sandi</label>
+        <input id="password" type="password" required
+          placeholder="Masukkan kata sandi">
+
+        <button type="submit">Masuk ke Aplikasi</button>
+        <p id="loginMessage" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboardPage" hidden>
+      <h1>Dashboard</h1>
+      <p id="welcome"></p>
+      <div id="clock"></div>
+
+      <div class="stats">
+        <article class="stat">
+          <span>Jumlah Santri</span>
+          <strong id="santriCount">0</strong>
+        </article>
+        <article class="stat">
+          <span>Setoran Tahfidz</span>
+          <strong id="tahfidzCount">0</strong>
+        </article>
+      </div>
+
+      <nav class="menu">
+        <button data-page="santri">Data Santri</button>
+        <button data-page="pembayaran">Pembayaran</button>
+        <button data-page="tahfidz">Tahfidz</button>
+      </nav>
+
+      <section id="content"></section>
+      <button id="logoutButton" class="logout">Keluar</button>
+    </section>
+  </main>
+</div>
